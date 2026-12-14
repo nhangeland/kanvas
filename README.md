@@ -38,15 +38,9 @@ Kanvas is an open source visual workspace for your AI agent, on any screen with 
 2. Open [https://kanvas.host](https://kanvas.host) in a browser on any screen.
 3. Ask your agent to show you something.
 
-Connecting your AI app to the hosted service? The [connector guide](https://open-kanvas.ai/connector-guide) covers setup, sign-in help, examples and troubleshooting.
-
-Developers and integrators can use the [tools and permissions reference](docs/integration/connector-setup.md) for the four tools, discovery flow and access rules.
-
 The hosted version is free to try. Setup guides for each agent are at [https://open-kanvas.ai](https://open-kanvas.ai).
 
 ### Self-hosted
-
-To link your own terms and privacy notice during sign-in, [configure optional policy links and acceptance recording](docs/legal-review.md). Leave all three unset to omit policy acceptance.
 
 Follow the [self-hosting guide](docs/operations/self-hosting.md), or hand this repository to your agent and ask it to install and verify it.
 
