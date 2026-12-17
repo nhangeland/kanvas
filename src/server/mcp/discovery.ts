@@ -20,7 +20,7 @@ import {profileSchema} from './profile-guidance.js';
 import {InputError,validationIssues} from '../input-errors.js';
 import {LocalSearch,type SearchDocument} from './local-search.js';
 import {KANVAS_VERSION} from '../../shared/version.js';
-import {compactSchemaReferences} from '../../shared/json-schema.js';
+import {templateJsonSchema} from '../template-json-schema.js';
 export type CatalogKind = 'tool' | 'help' | 'template';
 export interface CatalogContext {
     readonly serviceAdmin?: boolean;
@@ -347,7 +347,7 @@ export function templateCatalog(): readonly CatalogItem[] {
         const guidance = TEMPLATE_DISPLAY_GUIDANCE[template], concept = templateConcept(template);
         const details = new Map<string, Record<string, unknown>>();
         const build = (expand: 'own' | 'full') => (() => {
-            const full = compactSchemaReferences(z.toJSONSchema(templateViewSchema(template), { unrepresentable: 'any', io: 'input', reused: 'ref' }));
+            const full = templateJsonSchema(template);
             const schema = expand === 'full' ? full : collapseViewSlots(full);
             const collapsed = expand !== 'full' && JSON.stringify(schema).length < JSON.stringify(full).length;
             return { id: `kanvas.template.${template}`, template, title: templateNames[template], ...(concept ? { whenToUse: concept.when } : {}), description: guidance.primary, example: samples[template], minimalExample: minimalExample(template), guidance: discoveryGuidanceText(guidance.detail), ...(collapsed ? { nestedViews: 'Slots that hold another view are shown as a reference. Get that template for its data shape, or repeat this get with expand:"full" for the complete union.' } : {}), schema: profileSchema(schema), relatedOperations: workflowIds(template).flatMap(id => { const operation = operationCatalog().find(item => item.id === id); return operation ? [{ id, description: operation.summary, get: { tool: 'kanvas_discover', arguments: { catalog: 'operations', action: 'get', id } } }] : []; }), workflow: WORKFLOW_NOTE, submitShape: SUBMIT_SHAPE, ...(template === 'planner' ? { commitmentBoundary: PLANNER_BOUNDARY } : {}), ...(template === 'chart' ? { variants: chartVariantSamples } : {}), examples: [{ tool: 'kanvas_operate', arguments: { operationId: 'kanvas.publish', arguments: { requestId: 'template-example-1', view: samples[template] } } }], exampleNotice: 'Illustrative supplied data only; replace with real sources. Schema validates a complete view, not kanvas_operate arguments.' };
