@@ -86,7 +86,7 @@ function StandardViewer({sessionId,displayId,state}:ViewerRoute&{state:ReturnTyp
       // screen, also after a browser page zoom, where a stale pixel height leaves empty bars.
       const vv = window.visualViewport, unscaled = !vv || Math.abs(vv.scale - 1) < 0.01;
       if (shell.current && vv && unscaled && window.innerHeight - vv.height > 80) shell.current.style.setProperty('--viewer-height', `${vv.height}px`);
-      else if (shell.current && unscaled) shell.current.style.removeProperty('--viewer-height');
+      else if (shell.current) shell.current.style.removeProperty('--viewer-height');
       const rect = shell.current?.getBoundingClientRect(); if (!rect || rect.width < 1 || rect.height < 1 || disposed) return;
       void api(displayPath(sessionId, displayId), { method: 'PATCH', body: { width: Math.round(rect.width), height: Math.round(rect.height), pixelRatio: window.devicePixelRatio || 1 } }).catch(e => { if (!disposed && !(e instanceof ApiError && e.status===0)) setNotice(errorMessage(e)); });
     };
