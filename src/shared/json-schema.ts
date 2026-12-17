@@ -113,8 +113,8 @@ export function compactSchemaReferences(schema: Record<string, unknown>): Record
     Object.assign(location, definition);
     // A pure alias moves its own reference onto location. Keep the cached
     // single-use target attached to the live schema, not the removed definition.
-    if (typeof definition.$ref === 'string' && Object.keys(definition).length === 1) {
-      const target = /^#\/\$defs\/([^/]+)$/.exec(definition.$ref);
+    if (typeof location.$ref === 'string' && Object.keys(location).length === 1) {
+      const target = /^#\/\$defs\/([^/]+)$/.exec(location.$ref);
       const moved = target && singleUse.get(target[1]);
       if (moved && moved.pure === definition) moved.pure = location;
     }
