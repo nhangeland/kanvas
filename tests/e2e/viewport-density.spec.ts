@@ -98,4 +98,6 @@ test('viewer fills the window after a browser zoom change and paints the page in
  await page.setViewportSize({width:Math.round(size.width*1.25),height:Math.round(size.height*1.25)});
  await expect.poll(()=>shell.evaluate(el=>({pinned:el.style.getPropertyValue('--viewer-height'),gap:Math.abs(innerHeight-el.getBoundingClientRect().height)}))).toEqual({pinned:'',gap:0});
  expect(await page.evaluate(()=>[getComputedStyle(document.documentElement).backgroundColor,getComputedStyle(document.body).backgroundColor])).toEqual(['rgb(21, 21, 21)','rgb(21, 21, 21)']);
+ // Safari text autosizing would enlarge zoomed-out text again.
+ expect(await page.evaluate(()=>CSS.supports('text-size-adjust','100%')?getComputedStyle(document.documentElement).getPropertyValue('text-size-adjust'):'100%')).toBe('100%');
 });
