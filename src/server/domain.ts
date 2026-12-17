@@ -619,7 +619,10 @@ export class KanvasService implements McpService {
             if (displayId)
                 return { session, displays, invitation, members: [], updates: [], interactions: (await this.interactions(principal, sessionId, 'all', 500)).interactions.filter(item => item.displayId === displayId), datasets: [], assets: [] };
             const members = (await asyncMap((await this.store.db.prepare('SELECT user_id AS "userId",role FROM members WHERE session_id=?').all(sessionId)), async (row) => ({ ...row, ...(await this.auth.user(String(row.userId))) })));
-            return { session, displays, invitation, members, updates: (await asyncMap((await this.store.list<UpdateRecord>('update', sessionId)).slice(-200), async (update) => (await this.updateDelivery(update)))), interactions: (await this.interactions(principal, sessionId, 'all', 500)).interactions, datasets: (await this.store.list<DatasetSummary>('dataset-summary', sessionId)), assets: (await this.store.list<AssetRecord>('asset', sessionId)), recentDiagnostics: (await this.reports.recentDiagnostics(principal, sessionId)) };
+            // One snapshot gives each display one value, so read each display once for up to 200 updates.
+            const stored = new Map<string, Promise<DisplayRecord | undefined>>();
+            const readDisplay = (id: string) => { let display = stored.get(id); if (!display) { display = this.store.get<DisplayRecord>('display', id); stored.set(id, display); } return display; };
+            return { session, displays, invitation, members, updates: (await asyncMap((await this.store.list<UpdateRecord>('update', sessionId)).slice(-200), async (update) => ({ ...update, delivery: await deliveryForUpdate(this, update, readDisplay) }))), interactions: (await this.interactions(principal, sessionId, 'all', 500)).interactions, datasets: (await this.store.list<DatasetSummary>('dataset-summary', sessionId)), assets: (await this.store.list<AssetRecord>('asset', sessionId)), recentDiagnostics: (await this.reports.recentDiagnostics(principal, sessionId)) };
         });
     }
     async createDisplay(principal: AuthPrincipal, sessionId: string, input: {
