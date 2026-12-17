@@ -89,3 +89,13 @@ test('explicit root and gallery zoom survives reload without overwriting reading
   expect((await sessionDetail(page,s)).session.config.readingFontSize).toBe(22);
  }finally{await client.close();}
 });
+
+test('viewer fills the window after a browser zoom change and paints the page in the theme color',async({page})=>{
+ const s=await setup(page),d=await display(page,s,'Tablet');await page.goto('/view/'+s+'/'+d.id);
+ await shown(page,s,d.id,{version:1,template:'fact',title:'Tablet fit',data:{text:'Fills the window'}});
+ const shell=page.locator('.viewer-shell'),size=page.viewportSize()!;
+ // A browser page zoom-out gives the layout more CSS pixels. Without a keyboard the shell must not keep a pinned pixel height.
+ await page.setViewportSize({width:Math.round(size.width*1.25),height:Math.round(size.height*1.25)});
+ await expect.poll(()=>shell.evaluate(el=>({pinned:el.style.getPropertyValue('--viewer-height'),gap:Math.abs(innerHeight-el.getBoundingClientRect().height)}))).toEqual({pinned:'',gap:0});
+ expect(await page.evaluate(()=>[getComputedStyle(document.documentElement).backgroundColor,getComputedStyle(document.body).backgroundColor])).toEqual(['rgb(21, 21, 21)','rgb(21, 21, 21)']);
+});
