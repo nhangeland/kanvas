@@ -283,7 +283,9 @@ export class Auth {
       // Check again under the write lock, so a concurrent revocation is never overwritten.
       ({ credential, token } = await this.store.atomic(async () => {
         const checked = await current();
-        checked.token.lastUsedAt = now(); (await this.store.put('token', checked.token));
+        if (!checked.token.lastUsedAt || Date.now() - Date.parse(checked.token.lastUsedAt) >= TOKEN_LAST_USED_INTERVAL_MS) {
+          checked.token.lastUsedAt = now(); await this.store.put('token', checked.token);
+        }
         return checked;
       }));
     }
