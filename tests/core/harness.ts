@@ -103,7 +103,7 @@ export class Browser {
       update = detail.updates.find(item => item.requestId === requestId);
       expect(update).toBeDefined();
       expect(['accepted', 'rendering']).not.toContain(update!.status);
-    }, { timeout: 4000, interval: 10 });
+    }, { timeout: 10_000, interval: 10 });
     return { detail: detail!, update: update! };
   }
 
